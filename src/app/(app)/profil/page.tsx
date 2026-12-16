@@ -1,0 +1,64 @@
+import Link from "next/link";
+import { revalidatePath } from "next/cache";
+import { Avatar } from "@/components/Avatar";
+import { PageHeader } from "@/components/PageHeader";
+import { getProfile } from "@/lib/auth";
+import { avatarUrls } from "@/lib/photos";
+import { createClient } from "@/lib/supabase/server";
+import { signOut } from "@/app/connexion/actions";
+
+async function uploadPhoto(formData: FormData) {
+  "use server";
+  const file = formData.get("photo");
+  if (!(file instanceof File) || file.size === 0) return;
+  if (!file.type.startsWith("image/") || file.size > 5_000_000) return;
+  const profile = await getProfile();
+  const supabase = await createClient();
+  const path = `${profile.id}/photo-${Date.now()}`;
+  const { error } = await supabase.storage.from("avatars").upload(path, file, { contentType: file.type });
+  if (error) return;
+  await supabase.from("profiles").update({ photo_path: path }).eq("id", profile.id);
+  revalidatePath("/profil");
+}
+
+export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ motdepasse?: string }> }) {
+  const { motdepasse } = await searchParams;
+  const profile = await getProfile();
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  const urls = await avatarUrls(supabase, [profile.photo_path]);
+  return (
+    <>
+      <PageHeader title="Mon profil" back={profile.role === "admin" ? "/plus" : undefined} />
+      <main className="mx-auto max-w-2xl space-y-4 p-4">
+        {motdepasse && <p className="rounded-xl bg-brand-50 p-3 text-brand-700">Mot de passe changé.</p>}
+        <section className="card flex items-center gap-4">
+          <Avatar name={profile.full_name} url={profile.photo_path ? urls[profile.photo_path] : null} size={72} />
+          <div className="min-w-0">
+            <p className="text-xl font-bold">{profile.full_name}</p>
+            <p className="text-gray-600">{profile.function?.label}</p>
+            <p className="mt-1 inline-block rounded-lg bg-brand-500 px-3 py-1 font-mono text-lg font-bold tracking-wider text-white" aria-label="Code personnel">
+              {profile.code}
+            </p>
+          </div>
+        </section>
+        <section className="card space-y-2">
+          <p className="text-sm text-gray-600">E-mail de connexion</p>
+          <p className="font-semibold">{auth.user?.email}</p>
+          <p className="pt-2 text-sm text-gray-600">
+            Ton code personnel apparaît à côté de chacune de tes actions (tickets, statuts, modifications).
+          </p>
+        </section>
+        <form action={uploadPhoto} className="card space-y-3">
+          <label htmlFor="photo" className="label">Changer ma photo</label>
+          <input id="photo" name="photo" type="file" accept="image/*" capture="user" className="field py-2" />
+          <button className="btn-secondary w-full">Enregistrer la photo</button>
+        </form>
+        <Link href="/nouveau-mot-de-passe" className="btn-secondary w-full">Changer mon mot de passe</Link>
+        <form action={signOut}>
+          <button className="btn-danger w-full">Se déconnecter</button>
+        </form>
+      </main>
+    </>
+  );
+}
