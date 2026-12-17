@@ -140,3 +140,10 @@ Les fonctions et préfixes se modifient dans **Plus > Fonctions et préfixes**.
 - Les fichiers « Internes » ne sont lisibles que par les pleins pouvoirs, même avec un lien direct.
 - Un travailleur ne peut pas changer son rôle, son code ni valider ses propres tickets.
 - Toutes les créations et modifications importantes sont enregistrées avec le code de la personne (journal).
+
+## Production (mise en ligne le 17/12/2026)
+
+- Appli : https://orizonbel-app.vercel.app (Vercel, offre Hobby, déploiement automatique à chaque modification de `main`).
+- Base : projet Supabase « orizonbel » (Francfort). Les valeurs publiques sont dans `.env.production`.
+- Les clés secrètes Supabase sont posées dans Vercel par l'intégration officielle Supabase ↔ Vercel (Supabase > Settings > Integrations).
+- Restent à ajouter dans Vercel quand on activera ces fonctions : `ANTHROPIC_API_KEY`, `RESEND_API_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`.
