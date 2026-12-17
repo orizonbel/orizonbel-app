@@ -1,16 +1,19 @@
 import Link from "next/link";
 import { ChevronLeft, Hammer } from "lucide-react";
+import { NotificationBell } from "@/components/NotificationBell";
 
 export function PageHeader({
   title,
   subtitle,
   back,
   action,
+  bell = !back,
 }: {
   title: string;
   subtitle?: string;
   back?: string;
   action?: React.ReactNode;
+  bell?: boolean;
 }) {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
@@ -29,6 +32,7 @@ export function PageHeader({
           {subtitle && <p className="truncate text-[13px] text-muted">{subtitle}</p>}
         </div>
         {action}
+        {bell && <NotificationBell />}
       </div>
     </header>
   );

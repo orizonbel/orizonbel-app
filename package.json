@@ -14,7 +14,8 @@
     "create-admin": "tsx scripts/create-admin.mts",
     "test": "vitest run",
     "test:security": "vitest run tests/security.test.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "vapid": "web-push generate-vapid-keys"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -23,7 +24,8 @@
     "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
@@ -31,6 +33,7 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/web-push": "^3.6.4",
     "dotenv": "^18.0.10",
     "eslint": "^10",
     "eslint-config-next": "16.5.2",

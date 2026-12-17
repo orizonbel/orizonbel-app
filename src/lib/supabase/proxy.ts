@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/connexion", "/mot-de-passe-oublie", "/auth/", "/manifest.webmanifest", "/sw.js", "/icons/"];
+const PUBLIC_PATHS = ["/connexion", "/mot-de-passe-oublie", "/auth/", "/manifest.webmanifest", "/sw.js", "/icons/", "/api/cron/"];
 
 /** Rafraîchit la session à chaque requête et renvoie vers la connexion si besoin. */
 export async function updateSession(request: NextRequest) {
