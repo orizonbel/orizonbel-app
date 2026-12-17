@@ -2,6 +2,7 @@ import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { Avatar } from "@/components/Avatar";
 import { PageHeader } from "@/components/PageHeader";
+import { PushToggle } from "@/components/PushToggle";
 import { getProfile } from "@/lib/auth";
 import { avatarUrls } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/server";
@@ -49,6 +50,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
             Ton code personnel apparaît à côté de chacune de tes actions (tickets, statuts, modifications).
           </p>
         </section>
+        <PushToggle />
         <form action={uploadPhoto} className="card space-y-3">
           <label htmlFor="photo" className="label">Changer ma photo</label>
           <input id="photo" name="photo" type="file" accept="image/*" capture="user" className="field py-2" />

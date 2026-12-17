@@ -12,7 +12,7 @@ Application web (installable sur téléphone) pour les plannings, chantiers, dev
 | 0 | Base de données complète, règles d'accès, données de démonstration | ✅ |
 | 1 | Connexion, rôles, codes personnels, gestion des utilisateurs | ✅ |
 | 2 | Plannings et affectation | ✅ |
-| 3 | Notifications | à venir |
+| 3 | Notifications (cloche, push sur le téléphone, rappel la veille à 18 h) | ✅ |
 | 4 | Devis et fiche chantier | à venir |
 | 5 | Tickets de frais | à venir |
 | 6 | Comptes | à venir |
@@ -49,8 +49,17 @@ Toutes les clés vont dans un fichier `.env.local` (sur ton ordinateur) ou dans 
 | `NEXT_PUBLIC_SITE_URL` | L'adresse de l'appli, par ex. `https://app.orizonbel.eu` |
 | `ANTHROPIC_API_KEY` | console.anthropic.com > API Keys (étape 9) |
 | `RESEND_API_KEY` | resend.com > API Keys (e-mails « mot de passe oublié ») |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Générées par l'appli (étape 3) |
-| `CRON_SECRET` | Une longue suite de caractères au hasard (étape 3) |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Lance `npm run vapid` : copie « Public Key » et « Private Key » |
+| `CRON_SECRET` | Une longue suite de caractères au hasard (au moins 32). Vercel l'utilise tout seul pour le rappel de la veille |
+
+## Les notifications
+
+- **Dans l'appli** : une cloche en haut de l'écran avec le nombre de messages non lus.
+- **Sur le téléphone** : chacun les active une fois dans *Profil > Activer les notifications*. Sur iPhone, il faut d'abord installer l'appli sur l'écran d'accueil (voir plus bas).
+- **Quand ?** Nouvelle affectation, changement de date, d'adresse, de consignes, d'accès ou de description, annulation, retrait de l'équipe, et rappel la veille (18 h, réglable dans la table `settings`, clé `reminder_hour`).
+- **« Vu »** : après un changement important, le « Vu » du travailleur est remis à zéro : il doit reconfirmer, et tu le vois sur la fiche de l'intervention.
+- **Rappel de la veille** : Vercel appelle `/api/cron/rappels` à 16 h et 17 h (heure universelle) ; l'appli n'envoie qu'à 18 h, heure de Bruxelles, été comme hiver. Chaque personne ne reçoit qu'un rappel par intervention.
+- Le texte des notifications ne contient que le titre, la date et l'adresse : jamais de téléphone, d'e-mail ni de prix.
 
 ## Lancer l'application sur un ordinateur (pour un développeur)
 

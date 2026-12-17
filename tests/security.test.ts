@@ -9,6 +9,7 @@
 import { config } from "dotenv";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
+import { messageFor } from "../src/lib/notify-text";
 
 config({ path: ".env.local" });
 
@@ -267,5 +268,48 @@ describe("Affectation (étape 2)", () => {
     expect(del.data ?? []).toHaveLength(0);
     const up = await benjamin.db.from("assignments").update({ is_lead: true }).eq("intervention_id", a!.intervention_id).select();
     expect(up.data ?? []).toHaveLength(0);
+  });
+});
+
+describe("Notifications (étape 3)", () => {
+  it("un travailleur ne peut pas créer de notification, ni pour lui ni pour un autre", async () => {
+    for (const target of [benjamin.id, fernand.id]) {
+      const res = await benjamin.db.from("notifications").insert({ profile_id: target, kind: "affectation", title: "x", body: "x" }).select();
+      expect(res.error).not.toBeNull();
+    }
+  });
+
+  it("chacun ne voit que ses propres notifications et ne peut pas lire celles des autres", async () => {
+    const { data: n } = await admin.from("notifications")
+      .insert({ profile_id: fernand.id, kind: "affectation", title: "Test privé", body: "Pour Fernand" }).select("id").single();
+    const seenByBenjamin = await benjamin.db.from("notifications").select("id").eq("id", n!.id);
+    const seenByFernand = await fernand.db.from("notifications").select("id").eq("id", n!.id);
+    await benjamin.db.rpc("mark_notification_read", { p_id: n!.id });
+    const { data: still } = await admin.from("notifications").select("read_at").eq("id", n!.id).single();
+    await admin.from("notifications").delete().eq("id", n!.id);
+    expect(seenByBenjamin.data).toHaveLength(0);
+    expect(seenByFernand.data).toHaveLength(1);
+    expect(still!.read_at, "Benjamin a pu marquer lue la notification de Fernand").toBeNull();
+  });
+
+  it("un travailleur ne voit pas les téléphones abonnés des autres et ne peut pas s'abonner à leur place", async () => {
+    await admin.from("push_subscriptions").insert({ profile_id: fernand.id, endpoint: "https://push.example/fernand-test", p256dh: "k", auth: "a" });
+    const read = await benjamin.db.from("push_subscriptions").select("*");
+    const steal = await benjamin.db.from("push_subscriptions").insert({ profile_id: fernand.id, endpoint: "https://push.example/vol", p256dh: "k", auth: "a" }).select();
+    await admin.from("push_subscriptions").delete().like("endpoint", "https://push.example/%");
+    expect((read.data ?? []).filter((r) => r.profile_id !== benjamin.id)).toHaveLength(0);
+    expect(steal.error).not.toBeNull();
+  });
+
+  it("le texte des notifications ne contient jamais téléphone, e-mail ni prix", async () => {
+    // On part des données complètes (pleins pouvoirs) pour s'assurer que même
+    // si on passait tout l'objet, seuls titre, date et adresse sont utilisés.
+    const { data: jobs } = await admin.from("interventions").select("*, intervention_private(*)").limit(40);
+    expect(jobs!.length).toBeGreaterThan(0);
+    for (const job of jobs!) {
+      for (const kind of ["affectation", "modification", "annulation", "retrait", "rappel"] as const) {
+        expectNoSecrets([messageFor(kind, job, ["date", "adresse"])]);
+      }
+    }
   });
 });

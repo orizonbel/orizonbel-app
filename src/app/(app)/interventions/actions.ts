@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { brusselsDate } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
+import { notify } from "@/lib/notify";
+import { messageFor, type Change } from "@/lib/notify-text";
 
 export type SaveState = { error?: string };
 export type Conflicts = Record<string, string>;
@@ -67,7 +69,11 @@ export async function saveIntervention(_prev: SaveState, formData: FormData): Pr
   };
   const supabase = await createClient();
   let interventionId = id;
+  let before: { starts_at: string; ends_at: string; address: string; instructions: string | null; access_info: string | null; description: string | null; status: string } | null = null;
   if (id) {
+    const { data: old } = await supabase.from("interventions")
+      .select("starts_at, ends_at, address, instructions, access_info, description, status").eq("id", id).single();
+    before = old;
     const { error } = await supabase.from("interventions").update(row).eq("id", id);
     if (error) return { error: "Enregistrement impossible : " + error.message };
   } else {
@@ -92,6 +98,32 @@ export async function saveIntervention(_prev: SaveState, formData: FormData): Pr
   if (added.length) await supabase.from("assignments").insert(added.map((p) => ({ intervention_id: interventionId, profile_id: p, is_lead: p === lead })));
   for (const p of team.filter((p) => currentIds.includes(p))) {
     await supabase.from("assignments").update({ is_lead: p === lead }).eq("intervention_id", interventionId).eq("profile_id", p);
+  }
+
+  // Notifications à l'équipe (texte sans téléphone, e-mail ni prix).
+  const job = { title: row.title, address: row.address, starts_at: row.starts_at, ends_at: row.ends_at };
+  const kept = team.filter((p) => currentIds.includes(p));
+  const url = "/planning";
+  if (row.status === "annule" && before?.status !== "annule") {
+    await notify(team, { kind: "annulation", ...messageFor("annulation", job), url, interventionId });
+  } else if (row.status !== "annule") {
+    if (added.length) await notify(added, { kind: "affectation", ...messageFor("affectation", job), url, interventionId });
+    if (before && kept.length) {
+      const changes: Change[] = [];
+      if (new Date(before.starts_at).getTime() !== new Date(row.starts_at).getTime() || new Date(before.ends_at).getTime() !== new Date(row.ends_at).getTime()) changes.push("date");
+      if (before.address !== row.address) changes.push("adresse");
+      if ((before.instructions ?? null) !== row.instructions) changes.push("consignes");
+      if ((before.access_info ?? null) !== row.access_info) changes.push("accès");
+      if ((before.description ?? null) !== row.description) changes.push("description");
+      if (changes.length) {
+        // Ils doivent reconfirmer « Vu » après un changement.
+        await supabase.from("assignments").update({ seen_at: null }).eq("intervention_id", interventionId).in("profile_id", kept);
+        await notify(kept, { kind: "modification", ...messageFor("modification", job, changes), url, interventionId });
+      }
+    }
+  }
+  if (removed.length && row.status !== "annule") {
+    await notify(removed, { kind: "retrait", ...messageFor("retrait", job), url: null, interventionId: null });
   }
 
   revalidatePath("/planning");
