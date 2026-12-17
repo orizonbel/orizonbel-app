@@ -1,15 +1,33 @@
 import Link from "next/link";
+import { ChevronLeft, Hammer } from "lucide-react";
 
-export function PageHeader({ title, back, action }: { title: string; back?: string; action?: React.ReactNode }) {
+export function PageHeader({
+  title,
+  subtitle,
+  back,
+  action,
+}: {
+  title: string;
+  subtitle?: string;
+  back?: string;
+  action?: React.ReactNode;
+}) {
   return (
-    <header className="sticky top-0 z-10 bg-brand-500 pt-[env(safe-area-inset-top)] text-white">
-      <div className="mx-auto flex min-h-14 max-w-2xl items-center gap-3 px-4">
-        {back && (
-          <Link href={back} className="-ml-2 flex min-h-12 min-w-12 items-center justify-center text-2xl" aria-label="Retour">
-            ←
+    <header className="sticky top-0 z-20 border-b border-line bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <div className="mx-auto flex min-h-16 max-w-3xl items-center gap-2 px-4">
+        {back ? (
+          <Link href={back} className="-ml-2 flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-brand-50" aria-label="Retour">
+            <ChevronLeft size={26} />
           </Link>
+        ) : (
+          <span className="mr-1 flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500 text-sm font-black text-white" aria-hidden>
+            O
+          </span>
         )}
-        <h1 className="flex-1 truncate text-lg font-bold">{title}</h1>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-[19px] font-bold tracking-tight text-ink">{title}</h1>
+          {subtitle && <p className="truncate text-[13px] text-muted">{subtitle}</p>}
+        </div>
         {action}
       </div>
     </header>
@@ -18,10 +36,26 @@ export function PageHeader({ title, back, action }: { title: string; back?: stri
 
 export function ComingSoon({ step, what }: { step: number; what: string }) {
   return (
-    <div className="card text-center text-gray-600">
-      <p className="text-4xl">🚧</p>
-      <p className="mt-2 font-semibold">{what}</p>
-      <p className="mt-1 text-sm">Arrive à l&apos;étape {step} de la construction.</p>
+    <div className="card flex flex-col items-center py-10 text-center">
+      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
+        <Hammer size={26} />
+      </span>
+      <p className="mt-4 font-semibold text-ink">{what}</p>
+      <p className="mt-1 text-sm text-muted">En construction · étape {step}</p>
     </div>
+  );
+}
+
+export function Notice({ tone = "ok", children }: { tone?: "ok" | "error" | "warn"; children: React.ReactNode }) {
+  const cls =
+    tone === "ok"
+      ? "border-brand-200 bg-brand-50 text-brand-700"
+      : tone === "warn"
+        ? "border-amber-200 bg-amber-50 text-amber-900"
+        : "border-red-200 bg-red-50 text-red-700";
+  return (
+    <p role={tone === "error" ? "alert" : "status"} className={`rounded-xl border px-4 py-3 text-[15px] ${cls}`}>
+      {children}
+    </p>
   );
 }

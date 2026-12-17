@@ -25,7 +25,7 @@ export function NewUserForm({ functions }: { functions: Fn[] }) {
               <input type="radio" name="function_id" value={f.id} defaultChecked={i === 0} className="h-5 w-5 accent-brand-500" />
               <span>
                 <span className="font-semibold">{f.label}</span>
-                <span className="block text-xs text-gray-600">{f.prefix} · {f.role === "admin" ? "pleins pouvoirs" : "travailleur"}</span>
+                <span className="block text-xs text-muted">{f.prefix} · {f.role === "admin" ? "pleins pouvoirs" : "travailleur"}</span>
               </span>
             </label>
           ))}
@@ -34,11 +34,11 @@ export function NewUserForm({ functions }: { functions: Fn[] }) {
       <div>
         <label htmlFor="password" className="label">Mot de passe provisoire (8 caractères minimum)</label>
         <input id="password" name="password" type="text" required minLength={8} autoComplete="off" className="field font-mono" />
-        <p className="mt-1 text-sm text-gray-600">Donne-le à la personne : elle pourra le changer dans son profil.</p>
+        <p className="mt-1 text-sm text-muted">Donne-le à la personne : elle pourra le changer dans son profil.</p>
       </div>
-      {state.error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-700">{state.error}</p>}
+      {state.error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">{state.error}</p>}
       <button disabled={pending} className="btn-primary w-full">{pending ? "Création…" : "Créer le compte"}</button>
-      <p className="text-sm text-gray-600">Le code personnel (ex. OUV-06) est attribué automatiquement.</p>
+      <p className="text-sm text-muted">Le code personnel (ex. OUV-06) est attribué automatiquement.</p>
     </form>
   );
 }

@@ -247,3 +247,25 @@ describe("Contrôles des tests eux-mêmes", () => {
     expect(lines!.length).toBeGreaterThan(0);
   });
 });
+
+describe("Affectation (étape 2)", () => {
+  it("retiré de l'équipe, le travailleur perd immédiatement l'adresse et les codes d'accès", async () => {
+    const { data: a } = await admin.from("assignments").select("intervention_id, is_lead").eq("profile_id", benjamin.id).limit(1).single();
+    const before = await benjamin.db.from("worker_job_sheets").select("address, access_info").eq("id", a!.intervention_id);
+    expect(before.data).toHaveLength(1);
+    await admin.from("assignments").delete().eq("intervention_id", a!.intervention_id).eq("profile_id", benjamin.id);
+    const after = await benjamin.db.from("worker_job_sheets").select("address, access_info").eq("id", a!.intervention_id);
+    const direct = await benjamin.db.from("interventions").select("address").eq("id", a!.intervention_id);
+    await admin.from("assignments").insert({ intervention_id: a!.intervention_id, profile_id: benjamin.id, is_lead: a!.is_lead });
+    expect(after.data).toHaveLength(0);
+    expect(direct.data).toHaveLength(0);
+  });
+
+  it("un travailleur ne peut ni retirer ni modifier les affectations", async () => {
+    const { data: a } = await admin.from("assignments").select("intervention_id").eq("profile_id", benjamin.id).limit(1).single();
+    const del = await benjamin.db.from("assignments").delete().eq("intervention_id", a!.intervention_id).select();
+    expect(del.data ?? []).toHaveLength(0);
+    const up = await benjamin.db.from("assignments").update({ is_lead: true }).eq("intervention_id", a!.intervention_id).select();
+    expect(up.data ?? []).toHaveLength(0);
+  });
+});

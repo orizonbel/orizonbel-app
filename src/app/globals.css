@@ -1,14 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-50: #eef7ee;
-  --color-brand-100: #d5ebd6;
-  --color-brand-500: #2e7d32;
-  --color-brand-600: #256628;
-  --color-brand-700: #1b4d1e;
-  --color-warn-100: #fff1d6;
-  --color-warn-600: #b26a00;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --color-brand-50: #eff7f1;
+  --color-brand-100: #d7ecdd;
+  --color-brand-200: #b0d8bc;
+  --color-brand-500: #1f7a45;
+  --color-brand-600: #186639;
+  --color-brand-700: #124d2b;
+  --color-brand-900: #0b2e1a;
+  --color-ink: #17211b;
+  --color-muted: #5f6b64;
+  --color-line: #e3e8e4;
+  --color-canvas: #f4f6f4;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --shadow-card: 0 1px 2px rgb(16 24 20 / 0.04), 0 2px 8px rgb(16 24 20 / 0.04);
 }
 
 html {
@@ -16,30 +21,44 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+html, body {
+  overflow-x: clip;
+}
+
 body {
-  background: #f5f7f4;
-  color: #1c2420;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-feature-settings: "cv11", "ss01";
 }
 
 /* Boutons et champs : grandes zones tactiles (48 px minimum) */
 @utility btn {
-  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold transition active:scale-[0.98] disabled:opacity-50;
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-[15px] font-semibold tracking-tight transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
 }
 @utility btn-primary {
-  @apply btn bg-brand-500 text-white hover:bg-brand-600;
+  @apply btn bg-brand-500 text-white shadow-sm hover:bg-brand-600;
 }
 @utility btn-secondary {
-  @apply btn border border-brand-500 bg-white text-brand-600 hover:bg-brand-50;
+  @apply btn border border-line bg-white text-ink hover:bg-brand-50;
+}
+@utility btn-ghost {
+  @apply btn px-3 text-brand-600 hover:bg-brand-50;
 }
 @utility btn-danger {
-  @apply btn border border-red-600 bg-white text-red-700 hover:bg-red-50;
+  @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50;
 }
 @utility field {
-  @apply block w-full min-h-12 rounded-xl border border-gray-300 bg-white px-4 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
+  @apply block w-full min-h-12 rounded-xl border border-line bg-white px-4 text-base text-ink outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100;
 }
 @utility label {
-  @apply mb-1 block text-sm font-semibold text-gray-700;
+  @apply mb-1.5 block text-[13px] font-semibold uppercase tracking-wide text-muted;
 }
 @utility card {
-  @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5;
+  @apply rounded-2xl border border-line bg-white p-4 shadow-(--shadow-card);
+}
+@utility chip {
+  @apply inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-white px-3.5 text-sm font-semibold text-ink transition;
+}
+@utility chip-on {
+  @apply chip border-brand-500 bg-brand-500 text-white;
 }

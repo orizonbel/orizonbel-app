@@ -11,9 +11,9 @@ async function login(page: Page, who: string) {
 
 test("un travailleur arrive sur ses interventions, sans onglet réservé", async ({ page }) => {
   await login(page, "benjamin");
-  await expect(page.getByRole("heading", { name: "Mes prochaines interventions" })).toBeVisible();
+  await expect(page.getByText("Mes prochaines interventions").first()).toBeVisible();
   const nav = page.getByRole("navigation");
-  await expect(nav.getByText("Fiches chantier")).toBeVisible();
+  await expect(nav.getByText("Fiches")).toBeVisible();
   await expect(nav.getByText("Clients")).toHaveCount(0);
   await expect(nav.getByText("Comptes")).toHaveCount(0);
   const body = await page.locator("main").innerText();
@@ -49,7 +49,7 @@ test("un pleins pouvoirs crée, modifie et désactive un compte", async ({ page,
   await other.getByLabel("E-mail").fill(email);
   await other.getByLabel("Mot de passe").fill("Provisoire-123");
   await other.getByRole("button", { name: "Se connecter" }).click();
-  await expect(other.getByRole("heading", { name: "Mes prochaines interventions" })).toBeVisible();
+  await expect(other.getByText("Mes prochaines interventions").first()).toBeVisible();
 
   // Désactivation : il ne peut plus se connecter
   await page.getByRole("button", { name: "Désactiver ce compte" }).click();

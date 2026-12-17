@@ -69,15 +69,15 @@ export default async function FunctionsPage({ searchParams }: { searchParams: Pr
     <>
       <PageHeader title="Fonctions et préfixes" back="/plus" />
       <main className="mx-auto max-w-2xl space-y-4 p-4">
-        {msg.ok && <p className="rounded-xl bg-brand-50 p-3 text-brand-700">Enregistré.</p>}
-        {msg.erreur && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-700">{msg.erreur}</p>}
-        <p className="text-sm text-gray-600">
+        {msg.ok && <p className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-brand-700">Enregistré.</p>}
+        {msg.erreur && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">{msg.erreur}</p>}
+        <p className="text-sm text-muted">
           Chaque nouvelle personne reçoit un code « préfixe + numéro ». Changer un préfixe ne modifie pas les codes déjà attribués.
         </p>
         {functions?.map((f) => (
           <form key={f.id} action={saveFunction.bind(null, f.id)} className="card space-y-3">
             <FunctionFields label={f.label} prefix={f.prefix} role={f.role} />
-            <p className="text-sm text-gray-600">Prochain code : <b className="font-mono">{f.prefix}-{String(f.next_number).padStart(2, "0")}</b></p>
+            <p className="text-sm text-muted">Prochain code : <b className="font-mono">{f.prefix}-{String(f.next_number).padStart(2, "0")}</b></p>
             <button className="btn-secondary w-full">Enregistrer</button>
           </form>
         ))}

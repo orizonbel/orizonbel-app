@@ -16,12 +16,12 @@ export function LoginForm() {
         <label htmlFor="password" className="label">Mot de passe</label>
         <input id="password" name="password" type="password" autoComplete="current-password" required className="field" />
       </div>
-      {state.error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-700">{state.error}</p>}
+      {state.error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">{state.error}</p>}
       <button type="submit" disabled={pending} className="btn-primary w-full">
         {pending ? "Connexion…" : "Se connecter"}
       </button>
       <p className="text-center">
-        <Link href="/mot-de-passe-oublie" className="text-brand-600 underline">Mot de passe oublié ?</Link>
+        <Link href="/mot-de-passe-oublie" className="text-[15px] font-semibold text-brand-600">Mot de passe oublié ?</Link>
       </p>
     </form>
   );

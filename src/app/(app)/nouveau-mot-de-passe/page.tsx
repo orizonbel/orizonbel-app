@@ -35,7 +35,7 @@ export default async function NewPasswordPage({ searchParams }: { searchParams: 
             <label htmlFor="confirm" className="label">Retape-le</label>
             <input id="confirm" name="confirm" type="password" autoComplete="new-password" required className="field" />
           </div>
-          {erreur && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-700">{ERRORS[erreur] ?? "Erreur."}</p>}
+          {erreur && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">{ERRORS[erreur] ?? "Erreur."}</p>}
           <button className="btn-primary w-full">Enregistrer</button>
         </form>
       </main>

@@ -11,7 +11,7 @@ Application web (installable sur téléphone) pour les plannings, chantiers, dev
 | --- | --- | --- |
 | 0 | Base de données complète, règles d'accès, données de démonstration | ✅ |
 | 1 | Connexion, rôles, codes personnels, gestion des utilisateurs | ✅ |
-| 2 | Plannings et affectation | à venir |
+| 2 | Plannings et affectation | ✅ |
 | 3 | Notifications | à venir |
 | 4 | Devis et fiche chantier | à venir |
 | 5 | Tickets de frais | à venir |

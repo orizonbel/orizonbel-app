@@ -31,16 +31,16 @@ export default async function UserPage({
     <>
       <PageHeader title={p.full_name} back="/plus/utilisateurs" />
       <main className="mx-auto max-w-2xl space-y-4 p-4">
-        {msg.cree && <p className="rounded-xl bg-brand-50 p-3 text-brand-700">Compte créé. Code attribué : <b className="font-mono">{p.code}</b></p>}
-        {msg.ok && <p className="rounded-xl bg-brand-50 p-3 text-brand-700">Modifications enregistrées.</p>}
-        {msg.motdepasse && <p className="rounded-xl bg-brand-50 p-3 text-brand-700">Nouveau mot de passe enregistré.</p>}
-        {msg.erreur && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-700">{msg.erreur}</p>}
+        {msg.cree && <p className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-brand-700">Compte créé. Code attribué : <b className="font-mono">{p.code}</b></p>}
+        {msg.ok && <p className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-brand-700">Modifications enregistrées.</p>}
+        {msg.motdepasse && <p className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-brand-700">Nouveau mot de passe enregistré.</p>}
+        {msg.erreur && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">{msg.erreur}</p>}
 
         <section className="card flex items-center gap-4">
           <Avatar name={p.full_name} url={p.photo_path ? urls[p.photo_path] : null} size={64} />
           <div>
             <p className="font-mono text-2xl font-bold text-brand-600">{p.code}</p>
-            <p className="text-gray-600">{authUser.user?.email}</p>
+            <p className="text-muted">{authUser.user?.email}</p>
             <p className="text-sm">{p.role === "admin" ? "Pleins pouvoirs" : "Travailleur"} · {p.active ? "actif" : "désactivé"}</p>
           </div>
         </section>
@@ -56,7 +56,7 @@ export default async function UserPage({
               {functions?.map((f) => <option key={f.id} value={f.id}>{f.label} ({f.prefix})</option>)}
             </select>
             {isMe && <input type="hidden" name="function_id" value={p.function_id} />}
-            <p className="mt-1 text-sm text-gray-600">Changer de fonction attribue un nouveau code.</p>
+            <p className="mt-1 text-sm text-muted">Changer de fonction attribue un nouveau code.</p>
           </div>
           <button className="btn-primary w-full">Enregistrer</button>
         </form>
@@ -77,7 +77,7 @@ export default async function UserPage({
 
         <section className="card">
           <h2 className="mb-2 font-bold">Dernières actions</h2>
-          {!log?.length && <p className="text-sm text-gray-600">Aucune action enregistrée.</p>}
+          {!log?.length && <p className="text-sm text-muted">Aucune action enregistrée.</p>}
           <ul className="space-y-1 text-sm">
             {log?.map((l) => (
               <li key={l.id}>

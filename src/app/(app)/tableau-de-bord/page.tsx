@@ -12,17 +12,18 @@ export default async function DashboardPage() {
   ]);
   return (
     <>
-      <PageHeader title="Tableau de bord" />
+      <PageHeader title="Tableau de bord" back="/plus" />
       <main className="mx-auto max-w-2xl space-y-4 p-4">
-        <p className="text-lg">Bonjour {profile.full_name.split(" ")[0]} 👋 <span className="font-mono text-sm text-gray-500">({profile.code})</span></p>
+        <p className="text-lg">Bonjour {profile.full_name.split(" ")[0]} <span className="font-mono text-sm text-gray-500">({profile.code})</span></p>
         <div className="grid grid-cols-2 gap-3">
-          <div className="card"><p className="text-3xl font-bold text-brand-600">{tickets ?? 0}</p><p className="text-sm text-gray-600">Tickets à valider</p></div>
-          <div className="card"><p className="text-3xl font-bold text-brand-600">{requests ?? 0}</p><p className="text-sm text-gray-600">Demandes clients non traitées</p></div>
+          <div className="card"><p className="text-3xl font-bold tabular-nums text-ink">{tickets ?? 0}</p><p className="text-sm text-muted">Tickets à valider</p></div>
+          <div className="card"><p className="text-3xl font-bold tabular-nums text-ink">{requests ?? 0}</p><p className="text-sm text-muted">Demandes clients non traitées</p></div>
         </div>
-        <p className="card text-sm text-gray-600">
+        <p className="card text-sm text-muted">
           Le tableau de bord complet (interventions du jour, confirmations « Vu », devis à relancer, impayés) arrive à l&apos;étape 10.
         </p>
-        <Link href="/plus/utilisateurs" className="btn-primary w-full">Gérer les utilisateurs</Link>
+        <Link href="/planning" className="btn-primary w-full">Ouvrir le planning</Link>
+        <Link href="/plus/utilisateurs" className="btn-secondary w-full">Gérer les utilisateurs</Link>
       </main>
     </>
   );

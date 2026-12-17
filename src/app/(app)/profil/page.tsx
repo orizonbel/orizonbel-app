@@ -31,21 +31,21 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
     <>
       <PageHeader title="Mon profil" back={profile.role === "admin" ? "/plus" : undefined} />
       <main className="mx-auto max-w-2xl space-y-4 p-4">
-        {motdepasse && <p className="rounded-xl bg-brand-50 p-3 text-brand-700">Mot de passe changé.</p>}
+        {motdepasse && <p className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-brand-700">Mot de passe changé.</p>}
         <section className="card flex items-center gap-4">
           <Avatar name={profile.full_name} url={profile.photo_path ? urls[profile.photo_path] : null} size={72} />
           <div className="min-w-0">
             <p className="text-xl font-bold">{profile.full_name}</p>
-            <p className="text-gray-600">{profile.function?.label}</p>
-            <p className="mt-1 inline-block rounded-lg bg-brand-500 px-3 py-1 font-mono text-lg font-bold tracking-wider text-white" aria-label="Code personnel">
+            <p className="text-muted">{profile.function?.label}</p>
+            <p className="mt-2 inline-block rounded-lg bg-brand-900 px-3 py-1 font-mono text-lg font-bold tracking-widest text-white" aria-label="Code personnel">
               {profile.code}
             </p>
           </div>
         </section>
         <section className="card space-y-2">
-          <p className="text-sm text-gray-600">E-mail de connexion</p>
+          <p className="text-sm text-muted">E-mail de connexion</p>
           <p className="font-semibold">{auth.user?.email}</p>
-          <p className="pt-2 text-sm text-gray-600">
+          <p className="pt-2 text-sm text-muted">
             Ton code personnel apparaît à côté de chacune de tes actions (tickets, statuts, modifications).
           </p>
         </section>

@@ -1,68 +1,81 @@
 import { revalidatePath } from "next/cache";
-import { ComingSoon, PageHeader } from "@/components/PageHeader";
+import { CheckCircle2, MapPin, Star, ThumbsUp } from "lucide-react";
+import { PageHeader } from "@/components/PageHeader";
+import { AdminPlanning } from "@/components/planning/AdminPlanning";
+import { StatusBadge } from "@/components/planning/InterventionCard";
 import { getProfile } from "@/lib/auth";
-import { formatDay, formatTime, todayInBrussels, brusselsDate } from "@/lib/dates";
+import { brusselsDate, formatDay, formatTime, todayInBrussels } from "@/lib/dates";
+import { dayOf } from "@/lib/planning";
 import { createClient } from "@/lib/supabase/server";
 
 async function markSeen(formData: FormData) {
   "use server";
-  const id = String(formData.get("id"));
   const supabase = await createClient();
-  await supabase.rpc("mark_seen", { p_intervention: id });
+  await supabase.rpc("mark_seen", { p_intervention: String(formData.get("id")) });
   revalidatePath("/planning");
 }
 
-const STATUS: Record<string, string> = { prevu: "Prévu", en_cours: "En cours", termine: "Terminé", annule: "Annulé" };
-
-export default async function PlanningPage() {
+export default async function PlanningPage({ searchParams }: { searchParams: Promise<{ vue?: string; date?: string; p?: string }> }) {
   const profile = await getProfile();
+  const sp = await searchParams;
   if (profile.role === "admin") {
+    const view = sp.vue === "semaine" || sp.vue === "mois" ? sp.vue : "jour";
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(sp.date ?? "") ? sp.date! : todayInBrussels();
     return (
       <>
-        <PageHeader title="Planning" />
-        <main className="mx-auto max-w-2xl p-4">
-          <ComingSoon step={2} what="Plannings côte à côte, vues jour / semaine / mois et affectation en un clic" />
-        </main>
+        <PageHeader title="Planning" subtitle="Tous les plannings" />
+        <AdminPlanning view={view} date={date} filter={sp.p} />
       </>
     );
   }
+
   const supabase = await createClient();
+  const today = todayInBrussels();
   const { data: jobs } = await supabase
     .from("worker_job_sheets")
-    .select("id, title, work_type, address, starts_at, ends_at, status, planning_name, planning_color, is_lead, seen_at")
-    .gte("ends_at", brusselsDate(todayInBrussels(), 0))
+    .select("id, title, address, starts_at, ends_at, status, planning_name, planning_color, is_lead, seen_at")
+    .gte("ends_at", brusselsDate(today, 0))
     .neq("status", "termine")
     .order("starts_at");
-  const today = todayInBrussels();
+  const first = profile.full_name.split(" ")[0];
   return (
     <>
-      <PageHeader title="Mes prochaines interventions" />
+      <PageHeader title={`Bonjour ${first}`} subtitle="Mes prochaines interventions" />
       <main className="mx-auto max-w-2xl space-y-3 p-4">
-        {!jobs?.length && <p className="card text-center text-gray-600">Aucune intervention prévue pour l&apos;instant.</p>}
+        <h2 className="sr-only">Mes prochaines interventions</h2>
+        {!jobs?.length && <p className="card text-center text-muted">Aucune intervention prévue pour l&apos;instant.</p>}
         {jobs?.map((j) => {
-          const isToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels" }).format(new Date(j.starts_at)) === today;
+          const isToday = dayOf(j.starts_at) === today;
           return (
-            <article key={j.id} className="card border-l-8" style={{ borderLeftColor: j.planning_color }}>
-              <div className="flex items-start justify-between gap-2">
-                <p className={`font-bold first-letter:uppercase ${isToday ? "text-brand-600" : ""}`}>
-                  {isToday ? "Aujourd'hui" : formatDay(j.starts_at)} · {formatTime(j.starts_at)}–{formatTime(j.ends_at)}
-                </p>
-                {j.status === "annule" && <span className="rounded-lg bg-red-100 px-2 py-1 text-sm font-bold text-red-700">Annulé</span>}
+            <article key={j.id} className={`card overflow-hidden p-0 ${isToday ? "ring-2 ring-brand-500" : ""}`}>
+              <div className="flex">
+                <span className="w-1.5 shrink-0" style={{ background: j.planning_color }} aria-hidden />
+                <div className="flex-1 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className={`text-[13px] font-bold uppercase tracking-wide ${isToday ? "text-brand-600" : "text-muted"}`}>
+                      {isToday ? "Aujourd'hui" : formatDay(j.starts_at)}
+                    </p>
+                    <StatusBadge status={j.status} />
+                  </div>
+                  <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight text-ink">
+                    {formatTime(j.starts_at)} <span className="text-muted">–</span> {formatTime(j.ends_at)}
+                  </p>
+                  <p className="mt-1 text-[17px] font-semibold text-ink">{j.title}</p>
+                  <p className="mt-1 flex items-start gap-1.5 text-muted"><MapPin size={18} className="mt-0.5 shrink-0" />{j.address}</p>
+                  <div className="mt-2 flex flex-wrap gap-2 text-[13px]">
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">{j.planning_name}</span>
+                    {j.is_lead && <span className="flex items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 font-bold text-amber-800"><Star size={13} fill="currentColor" strokeWidth={0} /> Chef de chantier</span>}
+                  </div>
+                  {!j.seen_at ? (
+                    <form action={markSeen} className="mt-4">
+                      <input type="hidden" name="id" value={j.id} />
+                      <button className="btn-primary w-full"><ThumbsUp size={19} /> Vu</button>
+                    </form>
+                  ) : (
+                    <p className="mt-4 flex items-center gap-1.5 text-[14px] font-semibold text-brand-600"><CheckCircle2 size={18} /> Vu</p>
+                  )}
+                </div>
               </div>
-              <p className="mt-1 text-lg font-semibold">{j.title}</p>
-              <p className="text-gray-700">📍 {j.address}</p>
-              <p className="mt-1 text-sm text-gray-600">
-                {j.planning_name} · {STATUS[j.status]}
-                {j.is_lead && <span className="ml-2 rounded-md bg-amber-100 px-2 py-0.5 font-bold text-amber-800">Chef de chantier</span>}
-              </p>
-              {!j.seen_at ? (
-                <form action={markSeen} className="mt-3">
-                  <input type="hidden" name="id" value={j.id} />
-                  <button className="btn-primary w-full">👍 Vu</button>
-                </form>
-              ) : (
-                <p className="mt-3 text-sm font-semibold text-brand-600">✓ Vu</p>
-              )}
             </article>
           );
         })}

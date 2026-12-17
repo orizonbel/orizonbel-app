@@ -26,13 +26,13 @@ export default async function UsersPage() {
                 <Avatar name={p.full_name} url={p.photo_path ? urls[p.photo_path] : null} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{p.full_name}</p>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-muted">
                     {(p.function as unknown as { label: string } | null)?.label}
                     {p.role === "admin" && " · pleins pouvoirs"}
                     {!p.active && " · désactivé"}
                   </p>
                 </div>
-                <span className="rounded-lg bg-gray-100 px-2 py-1 font-mono font-bold">{p.code}</span>
+                <span className="rounded-lg bg-slate-100 px-2 py-1 font-mono font-bold">{p.code}</span>
               </Link>
             </li>
           ))}
