@@ -10,6 +10,9 @@ async function changePassword(formData: FormData) {
   if (password !== confirm) redirect("/nouveau-mot-de-passe?erreur=different");
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password });
+  // Déjà enregistré (double appui sur le bouton) : c'est bon, pas une erreur.
+  if (error?.code === "same_password") redirect("/profil?motdepasse=ok");
+  if (error?.code === "weak_password") redirect("/nouveau-mot-de-passe?erreur=faible");
   if (error) redirect("/nouveau-mot-de-passe?erreur=refuse");
   redirect("/profil?motdepasse=ok");
 }
@@ -17,6 +20,7 @@ async function changePassword(formData: FormData) {
 const ERRORS: Record<string, string> = {
   court: "Le mot de passe doit faire au moins 8 caractères.",
   different: "Les deux mots de passe ne sont pas identiques.",
+  faible: "Ce mot de passe est trop facile à deviner. Ajoute des chiffres ou des lettres.",
   refuse: "Ce mot de passe a été refusé. Choisis-en un autre.",
 };
 
