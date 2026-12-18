@@ -19,10 +19,6 @@ function href(view: View, date: string, p?: string) {
 
 export async function AdminPlanning({ view, date, filter }: { view: View; date: string; filter?: string }) {
   const supabase = await createClient();
-  const { data: plannings } = await supabase.from("plannings").select("id, name, color, archived").eq("archived", false).order("sort");
-  const all = (plannings ?? []) as PlanningRow[];
-  const shown = filter ? all.filter((p) => filter.split(",").includes(p.id)) : all;
-  const color = Object.fromEntries(all.map((p) => [p.id, p.color]));
   const today = todayInBrussels();
 
   let from = date, to = addDays(date, 1), prev = addDays(date, -1), next = addDays(date, 1), title = dayLabel(date);
@@ -33,8 +29,15 @@ export async function AdminPlanning({ view, date, filter }: { view: View; date: 
   if (view === "mois") {
     from = monthStart(date); to = addMonths(from, 1); prev = addMonths(from, -1); next = to; title = monthLabel(from);
   }
-  const items = (await listInterventions(supabase, view === "mois" ? weekStart(from) : from, view === "mois" ? addDays(weekStart(to), 7) : to))
-    .filter((i) => shown.some((p) => p.id === i.planning_id));
+  // Les deux lectures partent en même temps (un seul aller-retour vers la base).
+  const [{ data: plannings }, list] = await Promise.all([
+    supabase.from("plannings").select("id, name, color, archived").eq("archived", false).order("sort"),
+    listInterventions(supabase, view === "mois" ? weekStart(from) : from, view === "mois" ? addDays(weekStart(to), 7) : to),
+  ]);
+  const all = (plannings ?? []) as PlanningRow[];
+  const shown = filter ? all.filter((p) => filter.split(",").includes(p.id)) : all;
+  const color = Object.fromEntries(all.map((p) => [p.id, p.color]));
+  const items = list.filter((i) => shown.some((p) => p.id === i.planning_id));
 
   return (
     <main className="mx-auto max-w-6xl space-y-4 px-4 pb-8 pt-4">

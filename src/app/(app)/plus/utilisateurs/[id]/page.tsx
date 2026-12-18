@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
 import { PageHeader } from "@/components/PageHeader";
@@ -58,20 +59,20 @@ export default async function UserPage({
             {isMe && <input type="hidden" name="function_id" value={p.function_id} />}
             <p className="mt-1 text-sm text-muted">Changer de fonction attribue un nouveau code.</p>
           </div>
-          <button className="btn-primary w-full">Enregistrer</button>
+          <SubmitButton className="btn-primary w-full">Enregistrer</SubmitButton>
         </form>
 
         <form action={resetPassword.bind(null, p.id)} className="card space-y-3">
           <label htmlFor="password" className="label">Définir un nouveau mot de passe provisoire</label>
           <input id="password" name="password" type="text" minLength={8} required autoComplete="off" className="field font-mono" />
-          <button className="btn-secondary w-full">Changer le mot de passe</button>
+          <SubmitButton className="btn-secondary w-full">Changer le mot de passe</SubmitButton>
         </form>
 
         {!isMe && (
           <form action={setActive.bind(null, p.id, !p.active)}>
-            <button className={p.active ? "btn-danger w-full" : "btn-primary w-full"}>
+            <SubmitButton className={p.active ? "btn-danger w-full" : "btn-primary w-full"}>
               {p.active ? "Désactiver ce compte" : "Réactiver ce compte"}
-            </button>
+            </SubmitButton>
           </form>
         )}
 

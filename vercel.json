@@ -1,7 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": [
+    "fra1"
+  ],
   "crons": [
-    { "path": "/api/cron/rappels?utc=16", "schedule": "0 16 * * *" },
-    { "path": "/api/cron/rappels?utc=17", "schedule": "0 17 * * *" }
+    {
+      "path": "/api/cron/rappels?utc=16",
+      "schedule": "0 16 * * *"
+    },
+    {
+      "path": "/api/cron/rappels?utc=17",
+      "schedule": "0 17 * * *"
+    }
   ]
 }
