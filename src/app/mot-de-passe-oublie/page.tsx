@@ -1,12 +1,16 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@supabase/supabase-js";
 
 async function sendReset(formData: FormData) {
   "use server";
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const supabase = await createClient();
+  // Flux "implicite" : le lien de l'e-mail marche sur n'importe quel appareil
+  // (téléphone, autre navigateur), pas seulement celui qui a fait la demande.
+  const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+    auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false },
+  });
   await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm?next=/nouveau-mot-de-passe`,
+    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/lien?next=/nouveau-mot-de-passe`,
   });
   const { redirect } = await import("next/navigation");
   redirect("/mot-de-passe-oublie?envoye=1");
