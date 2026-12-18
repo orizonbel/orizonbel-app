@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 
@@ -33,7 +34,7 @@ export default async function ForgotPage({ searchParams }: { searchParams: Promi
             <label htmlFor="email" className="label">E-mail</label>
             <input id="email" name="email" type="email" required className="field" />
           </div>
-          <button className="btn-primary w-full">Envoyer le lien</button>
+          <SubmitButton className="btn-primary w-full">Envoyer le lien</SubmitButton>
           <Link href="/connexion" className="block text-center text-brand-600 underline">Retour</Link>
         </form>
       )}

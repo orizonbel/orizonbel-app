@@ -17,12 +17,16 @@ export type Profile = {
 /** Profil de la personne connectée, ou redirection vers la connexion. */
 export const getProfile = cache(async (): Promise<Profile> => {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) redirect("/connexion");
+  // getClaims vérifie la signature de la session sans aller-retour vers le
+  // serveur d'authentification (plus rapide que getUser). La base vérifie de
+  // toute façon la session à chaque requête (RLS).
+  const { data: auth } = await supabase.auth.getClaims();
+  const userId = auth?.claims?.sub;
+  if (!userId) redirect("/connexion");
   const { data } = await supabase
     .from("profiles")
     .select("id, full_name, code, role, photo_path, active, function:functions(label, prefix)")
-    .eq("id", auth.user.id)
+    .eq("id", userId)
     .single();
   if (!data || !data.active) {
     await supabase.auth.signOut();

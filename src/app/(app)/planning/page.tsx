@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import { revalidatePath } from "next/cache";
 import { CheckCircle2, MapPin, Star, ThumbsUp } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
@@ -16,8 +17,17 @@ async function markSeen(formData: FormData) {
 }
 
 export default async function PlanningPage({ searchParams }: { searchParams: Promise<{ vue?: string; date?: string; p?: string }> }) {
-  const profile = await getProfile();
-  const sp = await searchParams;
+  const supabase = await createClient();
+  const today = todayInBrussels();
+  // Profil et interventions sont lus en même temps (pas d'attente en cascade).
+  const jobsQuery = supabase
+    .from("worker_job_sheets")
+    .select("id, title, address, starts_at, ends_at, status, planning_name, planning_color, is_lead, seen_at")
+    .gte("ends_at", brusselsDate(today, 0))
+    .neq("status", "termine")
+    .order("starts_at")
+    .then((r) => r); // .then() lance la requête tout de suite
+  const [profile, sp] = await Promise.all([getProfile(), searchParams]);
   if (profile.role === "admin") {
     const view = sp.vue === "semaine" || sp.vue === "mois" ? sp.vue : "jour";
     const date = /^\d{4}-\d{2}-\d{2}$/.test(sp.date ?? "") ? sp.date! : todayInBrussels();
@@ -29,14 +39,7 @@ export default async function PlanningPage({ searchParams }: { searchParams: Pro
     );
   }
 
-  const supabase = await createClient();
-  const today = todayInBrussels();
-  const { data: jobs } = await supabase
-    .from("worker_job_sheets")
-    .select("id, title, address, starts_at, ends_at, status, planning_name, planning_color, is_lead, seen_at")
-    .gte("ends_at", brusselsDate(today, 0))
-    .neq("status", "termine")
-    .order("starts_at");
+  const { data: jobs } = await jobsQuery;
   const first = profile.full_name.split(" ")[0];
   return (
     <>
@@ -69,7 +72,7 @@ export default async function PlanningPage({ searchParams }: { searchParams: Pro
                   {!j.seen_at ? (
                     <form action={markSeen} className="mt-4">
                       <input type="hidden" name="id" value={j.id} />
-                      <button className="btn-primary w-full"><ThumbsUp size={19} /> Vu</button>
+                      <SubmitButton className="btn-primary w-full"><ThumbsUp size={19} /> Vu</SubmitButton>
                     </form>
                   ) : (
                     <p className="mt-4 flex items-center gap-1.5 text-[14px] font-semibold text-brand-600"><CheckCircle2 size={18} /> Vu</p>

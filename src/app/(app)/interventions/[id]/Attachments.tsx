@@ -1,5 +1,7 @@
 "use client";
 
+import { SubmitButton } from "@/components/SubmitButton";
+
 import { useState, useTransition } from "react";
 import { AlertTriangle, Eye, FileText, Lock, Trash2, Upload } from "lucide-react";
 import { deleteAttachment, setAttachmentVisibility, uploadAttachment } from "../actions";
@@ -49,7 +51,7 @@ export function Attachments({ interventionId, items }: { interventionId: string;
       </ul>
       <form action={uploadAttachment.bind(null, interventionId)} className="flex flex-col gap-2 sm:flex-row">
         <input name="file" type="file" accept="image/*,application/pdf" required className="field py-2.5 text-[14px]" aria-label="Fichier à joindre" />
-        <button className="btn-secondary shrink-0"><Upload size={18} /> Ajouter</button>
+        <SubmitButton className="btn-secondary shrink-0"><Upload size={18} /> Ajouter</SubmitButton>
       </form>
       <p className="text-[13px] text-muted">Un fichier ajouté est « Interne » par défaut.</p>
     </section>

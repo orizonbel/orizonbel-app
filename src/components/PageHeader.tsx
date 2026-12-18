@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ChevronLeft, Hammer } from "lucide-react";
+import { Suspense } from "react";
+import { Bell, ChevronLeft, Hammer } from "lucide-react";
 import { NotificationBell } from "@/components/NotificationBell";
 
 export function PageHeader({
@@ -32,7 +33,11 @@ export function PageHeader({
           {subtitle && <p className="truncate text-[13px] text-muted">{subtitle}</p>}
         </div>
         {action}
-        {bell && <NotificationBell />}
+        {bell && (
+          <Suspense fallback={<span className="flex h-11 w-11 items-center justify-center text-ink"><Bell size={23} /></span>}>
+            <NotificationBell />
+          </Suspense>
+        )}
       </div>
     </header>
   );

@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import { Bell, CalendarClock, CalendarPlus, CalendarX, PencilLine, UserMinus } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { getProfile } from "@/lib/auth";
@@ -33,7 +34,7 @@ export default async function NotificationsPage() {
         action={
           unread ? (
             <form action={markAllRead}>
-              <button className="btn-ghost min-h-10 px-3 text-sm">Tout marquer lu</button>
+              <SubmitButton className="btn-ghost min-h-10 px-3 text-sm">Tout marquer lu</SubmitButton>
             </form>
           ) : null
         }
@@ -50,7 +51,7 @@ export default async function NotificationsPage() {
           const Icon = ICONS[n.kind] ?? Bell;
           return (
             <form key={n.id} action={openNotification.bind(null, n.id)}>
-              <button
+              <SubmitButton
                 className={`card flex w-full items-start gap-3 text-left transition hover:border-brand-300 ${n.read_at ? "" : "border-brand-300 bg-brand-50/60"}`}
                 data-testid="notification"
               >
@@ -65,7 +66,7 @@ export default async function NotificationsPage() {
                   <span className="mt-0.5 block text-[15px] text-muted">{n.body}</span>
                   <span className="mt-1 block text-xs text-muted">{fmt.format(new Date(n.created_at))}</span>
                 </span>
-              </button>
+              </SubmitButton>
             </form>
           );
         })}
