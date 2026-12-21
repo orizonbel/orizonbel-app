@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/PageHeader";
 import { createClient } from "@/lib/supabase/server";
@@ -40,7 +41,7 @@ export default async function NewPasswordPage({ searchParams }: { searchParams: 
             <input id="confirm" name="confirm" type="password" autoComplete="new-password" required className="field" />
           </div>
           {erreur && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">{ERRORS[erreur] ?? "Erreur."}</p>}
-          <button className="btn-primary w-full">Enregistrer</button>
+          <SubmitButton className="btn-primary w-full">Enregistrer</SubmitButton>
         </form>
       </main>
     </>

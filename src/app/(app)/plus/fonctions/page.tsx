@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/PageHeader";
@@ -78,13 +79,13 @@ export default async function FunctionsPage({ searchParams }: { searchParams: Pr
           <form key={f.id} action={saveFunction.bind(null, f.id)} className="card space-y-3">
             <FunctionFields label={f.label} prefix={f.prefix} role={f.role} />
             <p className="text-sm text-muted">Prochain code : <b className="font-mono">{f.prefix}-{String(f.next_number).padStart(2, "0")}</b></p>
-            <button className="btn-secondary w-full">Enregistrer</button>
+            <SubmitButton className="btn-secondary w-full">Enregistrer</SubmitButton>
           </form>
         ))}
         <form action={addFunction} className="card space-y-3 border-2 border-dashed border-brand-100">
           <h2 className="font-bold">Ajouter une fonction</h2>
           <FunctionFields />
-          <button className="btn-primary w-full">Ajouter</button>
+          <SubmitButton className="btn-primary w-full">Ajouter</SubmitButton>
         </form>
       </main>
     </>

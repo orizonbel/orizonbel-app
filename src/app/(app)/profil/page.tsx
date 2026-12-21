@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { Avatar } from "@/components/Avatar";
@@ -26,8 +27,10 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   const { motdepasse } = await searchParams;
   const profile = await getProfile();
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  const urls = await avatarUrls(supabase, [profile.photo_path]);
+  const [{ data: auth }, urls] = await Promise.all([
+    supabase.auth.getClaims(),
+    profile.photo_path ? avatarUrls(supabase, [profile.photo_path]) : Promise.resolve({} as Record<string, string>),
+  ]);
   return (
     <>
       <PageHeader title="Mon profil" back={profile.role === "admin" ? "/plus" : undefined} />
@@ -45,7 +48,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
         </section>
         <section className="card space-y-2">
           <p className="text-sm text-muted">E-mail de connexion</p>
-          <p className="font-semibold">{auth.user?.email}</p>
+          <p className="font-semibold">{String(auth?.claims?.email ?? "")}</p>
           <p className="pt-2 text-sm text-muted">
             Ton code personnel apparaît à côté de chacune de tes actions (tickets, statuts, modifications).
           </p>
@@ -54,11 +57,11 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
         <form action={uploadPhoto} className="card space-y-3">
           <label htmlFor="photo" className="label">Changer ma photo</label>
           <input id="photo" name="photo" type="file" accept="image/*" capture="user" className="field py-2" />
-          <button className="btn-secondary w-full">Enregistrer la photo</button>
+          <SubmitButton className="btn-secondary w-full">Enregistrer la photo</SubmitButton>
         </form>
         <Link href="/nouveau-mot-de-passe" className="btn-secondary w-full">Changer mon mot de passe</Link>
         <form action={signOut}>
-          <button className="btn-danger w-full">Se déconnecter</button>
+          <SubmitButton className="btn-danger w-full">Se déconnecter</SubmitButton>
         </form>
       </main>
     </>
